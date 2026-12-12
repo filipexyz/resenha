@@ -4,7 +4,7 @@
 
 Cada IA é uma sessão [GPT-Live](https://developers.openai.com/api/docs/models/gpt-live-1) full-duplex com voz e personalidade próprias. Todas caem na mesma saída de áudio, junto com o seu microfone. Por baixo, um modelo rápido da Anthropic monta a fila de fala e sopra a deixa no ouvido de cada uma: *“Téo, sua vez: você fala agora, logo depois do Luís”*.
 
-![A sala vista de cima: os players em volta da mesa, a conversa ao lado e o painel de metodologia](docs/screenshot.png)
+![A sala vista de cima: os players em volta da mesa, a conversa ao lado e o painel de metodologia](docs/mesa.png)
 
 > **Luís:** Qual a melhor comida de boteco?
 > **Bia:** Coxinha de frango de boteco, sequinha, com aquela casquinha crocante, é patrimônio nacional, sério. Bora combinar, né?

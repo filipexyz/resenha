@@ -6,11 +6,9 @@ Cada lugar da mesa é uma sessão [GPT-Live](https://developers.openai.com/api/d
 
 ![A sala vista de cima: os players em volta da mesa, a conversa ao lado e o painel de metodologia](docs/mesa.png)
 
-## Para onde isso vai: Ravi Salas
+## Um caso de uso: reunião de plantão
 
-Hoje quem senta à mesa são personagens fixos, que servem pra testar a mecânica da conversa. O destino é outro: cada lugar ocupado por um **agente de verdade**, vindo de uma sessão do [Ravi](https://github.com/filipexyz/ravi) que já estava trabalhando na sua máquina, com a memória do que fez.
-
-O caso que guia o desenho é a **reunião de plantão**. Você acorda, abre uma sala e chama pra mesa os agentes que rodaram durante a noite:
+Imagine que cada lugar da mesa é um agente que passou a noite trabalhando e traz a memória do que fez. Você acorda, abre uma sala e pergunta:
 
 > **Luís:** O que quebrou essa noite?
 > **Agente da fila:** A fila travou às 3h12. Reiniciei duas vezes e voltou, mas a causa continua lá: um job sem timeout.
@@ -18,17 +16,17 @@ O caso que guia o desenho é a **reunião de plantão**. Você acorda, abre uma 
 > **Agente do financeiro:** Por causa da trava, três cobranças não saíram. Posso reenviar agora.
 > **Luís:** Reviewer, pode subir. Financeiro, reenvia.
 >
-> *— diálogo ilustrativo: é o alvo, ainda não é o que o código faz*
+> *— diálogo ilustrativo*
 
 A lógica por trás:
 
-- **Cada lugar é um agente com memória própria.** A voz é do modelo de voz; o que ele sabe vem da sessão que sentou ali.
+- **Cada lugar é um agente com memória própria.** A voz é do modelo de voz; o que ele sabe vem de quem sentou ali.
 - **O garçom de conversa organiza a vez.** Se dois agentes tentam falar juntos, a fala de um fica guardada e é servida em seguida. Ninguém se atropela e nenhuma resposta se perde.
 - **Você manda.** Sua fala tem prioridade e os agentes só agem quando você autoriza.
-- **Quem senta é decidido na hora.** Você chama pra mesa só as sessões que importam praquele assunto.
+- **Quem senta é decidido na hora.** Você chama pra mesa só quem importa praquele assunto.
 - **Falar vira fazer.** Cada agente pode chamar as próprias funções a partir da conversa.
 
-Este repositório é a fundação disso: a parte difícil de fazer várias vozes full-duplex dividirem uma sala sem virar bagunça. Isto é um **experimento**, não um produto. A graça está no painel da direita: quase toda decisão de como conduzir a conversa virou um controle que muda ao vivo, pra comparar metodologias com a sala rodando.
+O que este repositório entrega é a base disso: fazer várias vozes full-duplex dividirem uma sala sem virar bagunça. Os lugares hoje são ocupados por personagens fixos, que servem pra testar a mecânica da conversa. Isto é um **experimento**, não um produto. A graça está no painel da direita: quase toda decisão de como conduzir a conversa virou um controle que muda ao vivo, pra comparar metodologias com a sala rodando.
 
 ## O problema
 

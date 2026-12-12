@@ -245,6 +245,7 @@ function handle(msg) {
       break;
     case "entry":
       addEntry(msg.entry);
+      say(msg.entry.speaker, msg.entry.text, 5000);
       break;
     case "entry_update": {
       const node = entryNodes.get(msg.entry.id);
@@ -253,6 +254,7 @@ function handle(msg) {
     }
     case "partial":
       setPartial(msg.speaker, msg.text);
+      if (msg.text) say(msg.speaker, msg.text, 0);
       break;
     case "log":
       addLog(msg.log);
@@ -340,8 +342,8 @@ function renderHeader() {
   $("transport").title = `LiveKit em ${state.livekitUrl || "?"}`;
   $("sim").checked = state.sim;
   $("sim").disabled = on || !state.keys.openai;
-  const via = room ? (room.kind === "livekit" ? `livekit (${room.room_name})` : "webrtc direto") : "pipecat";
-  $("subtitle").textContent = `${via} · ${state.liveModel} · diretor Claude`;
+  const via = room ? (room.kind === "livekit" ? `, pela sala LiveKit “${room.room_name}”` : ", por WebRTC direto") : "";
+  $("subtitle").textContent = `${state.liveModel} nas vozes, Claude na direção${via}`;
   $("cost").textContent = `sala ${usd(room?.metrics.cost_usd)} · hoje ${usd(state.spend?.today_usd)}`;
 
   const notes = [];
@@ -352,89 +354,152 @@ function renderHeader() {
   $("banner").textContent = notes.join(" ");
 }
 
+// ---- a mesa: lugares em volta, estado de cada um, balões com a fala ao vivo ----
+
+const seatNodes = new Map(); // id → nós do lugar
+const bubbleTimers = new Map();
+let seatKey = "";
+
+function seatLayout(players) {
+  // humano na cabeceira de baixo; os outros num arco por cima da mesa
+  const n = players.length;
+  const span = n <= 1 ? 0 : Math.min(240, 60 * n);
+  const spots = [{ id: "human", angle: 90 }];
+  players.forEach((p, i) => {
+    const angle = n === 1 ? 270 : 270 - span / 2 + (span * i) / (n - 1);
+    spots.push({ id: p.id, angle });
+  });
+  return spots;
+}
+
+function buildSeats(players) {
+  const box = $("seats");
+  box.textContent = "";
+  seatNodes.clear();
+  for (const spot of seatLayout(players)) {
+    const human = spot.id === "human";
+    const seat = el(human ? "div" : "button", `seat ${human ? "human" : ""}`);
+    const rad = (spot.angle * Math.PI) / 180;
+    seat.style.setProperty("--cos", Math.cos(rad).toFixed(4));
+    seat.style.setProperty("--sin", Math.sin(rad).toFixed(4));
+    if (Math.sin(rad) > 0.5) seat.classList.add("below"); // embaixo da mesa: balão abre pro lado
+    else if (Math.cos(rad) < -0.3) seat.classList.add("left"); // na borda: balão cresce pra dentro
+    else if (Math.cos(rad) > 0.3) seat.classList.add("right");
+    const chair = el("span", "chair");
+    const initial = el("span");
+    const ticket = el("span", "ticket");
+    const hand = el("span", "hand", "✋");
+    hand.hidden = true;
+    chair.append(initial, ticket, hand);
+    const who = el("span", "who");
+    const stateLine = el("span", "state");
+    const bubble = el("span", "bubble");
+    seat.append(bubble, chair, who, stateLine);
+    if (!human) seat.onclick = () => state.room && send({ type: "action", name: "give", data: { id: spot.id } });
+    box.append(seat);
+    seatNodes.set(spot.id, { seat, initial, ticket, hand, who, stateLine, bubble });
+  }
+}
+
+function say(speaker, text, lingerMs) {
+  const node = seatNodes.get(speaker);
+  if (!node) return;
+  clearTimeout(bubbleTimers.get(speaker));
+  node.bubble.textContent = text || "";
+  if (text && lingerMs) bubbleTimers.set(speaker, setTimeout(() => { node.bubble.textContent = ""; }, lingerMs));
+}
+
 function renderStage() {
   const room = state.room;
   const s = state.settings;
   const players = room ? room.players : state.playersCfg.filter((p) => p.enabled);
+  const directed = s.mode === "dirigido";
 
-  // fila
+  const key = players.map((p) => p.id).join(",");
+  if (key !== seatKey || !seatNodes.size) {
+    seatKey = key;
+    buildSeats(players);
+  }
+
+  // o que está em cima da mesa: tema e fila
+  $("topic").textContent = s.topic || "";
   const queue = $("queue");
   queue.textContent = "";
-  if (!room) queue.append(el("span", "muted", "Sala fechada."));
-  else if (s.mode !== "dirigido") queue.append(el("span", "muted", "Modo livre — sem fila."));
+  const chip = (id, later) => {
+    const c = el("span", `chip ${later ? "later" : ""}`, nameOf(id));
+    c.style.setProperty("--c", id === "human" ? "#555" : colorOf(id));
+    return c;
+  };
+  if (!room) queue.append(el("span", null, "Sala fechada"));
+  else if (!directed) queue.append(el("span", null, "Modo livre"));
   else {
-    const chip = (id, later) => {
-      const c = el("span", `chip ${later ? "later" : ""}`, nameOf(id));
-      c.style.background = id === "human" ? "var(--muted)" : colorOf(id);
-      return c;
-    };
-    if (room.floor) queue.append(el("span", "muted", "agora"), chip(room.floor, false));
-    else queue.append(el("span", "muted", room.planning ? "diretor decidindo…" : "ninguém com a vez"));
-    for (const item of room.queue) queue.append(el("span", "arrow", "→"), chip(item.id, true));
-    if (room.planning && room.floor) queue.append(el("span", "muted", "· decidindo…"));
+    if (room.floor) queue.append(chip(room.floor, false));
+    else queue.append(el("span", null, room.planning ? "diretor decidindo…" : "ninguém com a vez"));
+    for (const item of room.queue) queue.append(el("span", null, "›"), chip(item.id, true));
   }
 
-  // players
-  const box = $("players");
-  box.textContent = "";
-  const human = el("div", "player human");
-  human.style.setProperty("--c", "var(--muted)");
-  if (room?.human_speaking) human.classList.add("speaking");
-  if (room?.floor === "human") human.classList.add("floor");
-  const hAvatar = el("div", "avatar", (s.human_name || "H")[0].toUpperCase());
-  const hWho = el("div", "who");
-  const crowd = room?.humans?.length > 1 ? `${room.humans.length} humanos: ${room.humans.join(", ")}` : "você, no microfone";
-  hWho.append(el("b", null, s.human_name || "Humano"), el("small", null, crowd));
-  hWho.title = crowd;
-  human.append(hAvatar, hWho, el("span", `tag ${room?.human_speaking ? "live" : ""}`, room?.human_speaking ? "falando" : "humano"));
-  box.append(human);
-
+  // cada lugar
+  const order = new Map((room?.queue || []).map((item, i) => [item.id, i + 1]));
+  const human = seatNodes.get("human");
+  if (human) {
+    const name = s.human_name || "Você";
+    human.seat.style.setProperty("--c", "#6b6f76");
+    human.initial.textContent = name[0].toUpperCase();
+    human.who.textContent = name;
+    human.seat.classList.toggle("speaking", !!room?.human_speaking);
+    human.seat.classList.toggle("floor", room?.floor === "human");
+    human.ticket.textContent = order.get("human") || "";
+    const crowd = room?.humans?.length > 1 ? `${room.humans.length} humanos` : "você";
+    human.stateLine.textContent = room?.human_speaking ? "falando" : room?.floor === "human" ? "sua vez" : crowd;
+  }
   for (const p of players) {
-    const card = el("button", "player");
-    card.style.setProperty("--c", p.color);
+    const node = seatNodes.get(p.id);
+    if (!node) continue;
     const hasFloor = room?.floor === p.id;
-    if (hasFloor) card.classList.add("floor");
-    if (p.replaying || (p.speaking && !p.holding && !p.gated)) card.classList.add("speaking");
-    if (room && !p.ready) card.classList.add("off");
-    const who = el("div", "who");
-    const stats = p.stats
-      ? `${p.stats.turns} falas · ${p.stats.out_of_turn} fora · ${p.stats.latency_ms ?? "–"} ms`
-      : p.persona;
-    who.append(el("b", null, p.name), el("small", null, p.stats ? stats : `${p.voice} · ${stats}`));
-    who.title = `voz: ${p.voice}\n${p.persona || ""}`;
-    let tag = ["", "aguardando"];
-    if (!room) tag = ["", "pronto"];
-    else if (p.error) tag = ["bad", "erro"];
-    else if (!p.ready) tag = ["", "conectando…"];
-    else if (p.replaying) tag = ["live", "falando"];
-    else if (p.holding) tag = ["", "na espera"];
-    else if (p.speaking && p.gated) tag = ["bad", "mutado"];
-    else if (p.speaking) tag = ["live", "falando"];
-    else if (hasFloor) tag = ["live", "com a vez"];
-    const tagNode = el("span", `tag ${tag[0]}`, tag[1]);
-    if (p.error) tagNode.title = p.error;
-    card.append(el("div", "avatar", p.name[0].toUpperCase()), who, tagNode);
-    card.onclick = () => room && send({ type: "action", name: "give", data: { id: p.id } });
-    box.append(card);
+    const audible = p.replaying || (p.speaking && !p.holding && !p.gated);
+    node.seat.style.setProperty("--c", p.color);
+    node.initial.textContent = p.name[0].toUpperCase();
+    node.who.textContent = p.name;
+    node.seat.classList.toggle("floor", hasFloor);
+    node.seat.classList.toggle("speaking", !!audible);
+    node.seat.classList.toggle("off", !!room && !p.ready);
+    node.ticket.textContent = directed ? order.get(p.id) || "" : "";
+    node.hand.hidden = !p.holding;
+    let line = "";
+    if (!room) line = p.voice;
+    else if (p.error) line = "erro";
+    else if (!p.ready) line = "conectando…";
+    else if (audible) line = "falando";
+    else if (p.holding) line = "na espera";
+    else if (p.speaking && p.gated) line = "mutado";
+    else if (hasFloor) line = "com a vez";
+    node.stateLine.textContent = line;
+    const stats = p.stats ? `\n${p.stats.turns} falas · ${p.stats.out_of_turn} fora da vez · ${p.stats.latency_ms ?? "–"} ms até falar` : "";
+    node.seat.title = `${p.name} (voz ${p.voice})${p.error ? "\n" + p.error : ""}${stats}\n${p.persona || ""}`;
   }
 
-  $("kickoff").disabled = $("next").disabled = !room || s.mode !== "dirigido";
+  let closed = $("scene").querySelector(".closed");
+  if (!room && !closed) {
+    closed = el("p", "closed", "Sala fechada. Coloque o fone e clique em “Abrir sala”.");
+    $("scene").append(closed);
+  } else if (room && closed) closed.remove();
 
-  // métricas
+  $("kickoff").disabled = $("next").disabled = !room || !directed;
+
   const metrics = $("metrics");
   metrics.textContent = "";
   if (room) {
     const m = room.metrics;
     const total = room.players.reduce((n, p) => n + p.stats.out_of_turn, 0);
     const items = [
-      [m.director_ms != null ? `${m.director_ms} ms` : "–", `latência do diretor (${m.director_calls}×)`],
+      [m.director_ms != null ? `${m.director_ms} ms` : "–", `diretor (${m.director_calls}×)`],
       [`${total}`, "falas fora da vez"],
-      [`${m.overlap_s.toFixed(1)} s`, "sobreposição de vozes"],
+      [`${m.overlap_s.toFixed(1)} s`, "de sobreposição"],
       [`${room.bot_streak}`, "bots seguidos"],
     ];
     for (const [value, label] of items) {
-      const box = el("div", "metric");
-      box.append(el("b", null, value), el("span", null, label));
+      const box = el("span", "metric");
+      box.append(el("b", null, value), document.createTextNode(label));
       metrics.append(box);
     }
   }
@@ -667,6 +732,13 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("keyup", (e) => {
   if (e.code === "Space" && $("mic-mode").value === "ptt" && connected()) setMic(false);
 });
+
+$("toggle-board").onclick = () => {
+  const hidden = $("layout").classList.toggle("no-board");
+  $("toggle-board").setAttribute("aria-pressed", String(!hidden));
+  localStorage.setItem("bpm.board", hidden ? "0" : "1");
+};
+if (localStorage.getItem("bpm.board") === "0") $("toggle-board").click();
 
 buildControls();
 connectWs();

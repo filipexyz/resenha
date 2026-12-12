@@ -4,7 +4,7 @@
 
 Cada IA é uma sessão [GPT-Live](https://developers.openai.com/api/docs/models/gpt-live-1) full-duplex com voz e personalidade próprias. Todas caem na mesma saída de áudio, junto com o seu microfone. Por baixo, um modelo rápido da Anthropic monta a fila de fala e sopra a deixa no ouvido de cada uma: *“Téo, sua vez: você fala agora, logo depois do Luís”*.
 
-![Tela do experimento: palco, conversa e painel de metodologia](docs/screenshot.png)
+![A sala vista de cima: os players em volta da mesa, a conversa ao lado e o painel de metodologia](docs/screenshot.png)
 
 > **Luís:** Qual a melhor comida de boteco?
 > **Bia:** Coxinha de frango de boteco, sequinha, com aquela casquinha crocante, é patrimônio nacional, sério. Bora combinar, né?
@@ -72,11 +72,11 @@ navegador ⇄ WebRTC ou LiveKit ⇄ pipeline principal (Pipecat): mic → VAD �
 | **Escuta e humano** | Bots ouvem o áudio da sala ou só a transcrição · humano tem prioridade · quanto falar pra cortar um bot · esperar o humano quando falam com ele |
 | **Ritmo** | Tamanho da fala · pausa entre falas · silêncio que encerra a fala · timeout da vez · máximo por fala · máximo de bots seguidos · tema |
 
-No palco ficam as métricas da rodada: latência do diretor, falas fora da vez, segundos de sobreposição e bots seguidos. Clicar num player dá a vez a ele na mão.
+A sala aparece como uma mesa vista de cima: quem fala ganha um balão com a fala ao vivo, quem tem a vez fica sob a luz, a fila vira fichas numeradas e quem falou fora da vez levanta a mão. Embaixo ficam as métricas da rodada (latência do diretor, falas fora da vez, segundos de sobreposição, bots seguidos). Clicar num player dá a vez a ele na mão.
 
 ## Elenco
 
-Três personagens ligados por padrão, dois no banco. Cada um tem idade, origem, jeito de falar e implicância com os outros — edite em **Palco → Elenco**.
+Três personagens ligados por padrão, dois no banco. Cada um tem idade, origem, jeito de falar e implicância com os outros — edite em **Metodologia → Elenco**.
 
 | | Quem é |
 | --- | --- |
@@ -105,7 +105,7 @@ Para LiveKit Cloud, defina `LIVEKIT_URL`, `LIVEKIT_API_KEY` e `LIVEKIT_API_SECRE
 | Sala com 3 players | ~US$ 0,15 por minuto, ~US$ 9 por hora |
 | Diretor (Claude Haiku) | Frações de centavo por decisão |
 
-As sessões só existem enquanto a sala está aberta. O contador fica no topo da página e o histórico por sala em **Palco → Gastos**, gravado em `data/spend.json`.
+As sessões só existem enquanto a sala está aberta. O contador fica no topo da página e o histórico por sala em **Metodologia → Gastos**, gravado em `data/spend.json`.
 
 **Curtiu e quer ver isso ir mais longe?** Cada rodada de teste sai do bolso. Se quiser bancar uma hora de sala, abre uma issue ou me chama — dou crédito aqui e conto o que a rodada ensinou.
 

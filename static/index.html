@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Resenha</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <div class="brand">
       <h1>Resenha</h1>
-      <span id="subtitle" class="muted">pipecat · gpt-live · diretor Claude</span>
+      <span id="subtitle"></span>
     </div>
     <div class="top-actions">
-      <span id="cost" class="pill" title="Custo estimado desta sala e do dia (histórico em Palco → Gastos)">sala US$ 0,00</span>
+      <span id="cost" class="tab-total" title="Custo estimado desta sala e do dia (detalhe em Gastos)">sala US$ 0,00</span>
       <label class="check"><input type="checkbox" id="sim"> Simulação (sem API)</label>
       <select id="transport" title="Transporte de áudio">
         <option value="webrtc">WebRTC direto</option>
@@ -24,23 +27,54 @@
         <option value="ptt">Push-to-talk (espaço)</option>
         <option value="muted">Mic mudo</option>
       </select>
+      <button id="toggle-board" class="ghost" aria-pressed="true">Metodologia</button>
       <button id="connect" class="primary">Abrir sala</button>
     </div>
   </header>
 
   <div id="banner" class="banner" hidden></div>
 
-  <main>
-    <section class="stage">
-      <h2>Palco</h2>
-      <div id="queue" class="queue"></div>
-      <div id="players" class="players"></div>
-      <div class="stage-actions">
-        <button id="kickoff" title="O maestro escolhe quem abre a conversa">Puxar assunto</button>
-        <button id="next" title="Força o maestro a passar a vez">Próximo</button>
+  <main id="layout">
+    <section class="bar" aria-label="Palco">
+      <div id="scene" class="scene">
+        <div class="lamp" aria-hidden="true"></div>
+        <div class="table" id="table">
+          <div class="table-top">
+            <p id="topic" class="coaster"></p>
+            <div id="queue" class="queue"></div>
+          </div>
+          <span class="glass g1" aria-hidden="true"></span>
+          <span class="glass g2" aria-hidden="true"></span>
+          <span class="glass g3" aria-hidden="true"></span>
+          <span class="bottle" aria-hidden="true"></span>
+          <span class="plate" aria-hidden="true"></span>
+        </div>
+        <div id="seats"></div>
       </div>
-      <p class="hint">Clique num player para dar a vez a ele manualmente.</p>
-      <div id="metrics" class="metrics"></div>
+      <div class="bar-foot">
+        <div class="bar-actions">
+          <button id="kickoff" title="O maestro escolhe quem abre a conversa">Puxar assunto</button>
+          <button id="next" title="Força o maestro a passar a vez">Próximo</button>
+          <span class="hint">Clique num player para dar a vez a ele.</span>
+        </div>
+        <div id="metrics" class="metrics"></div>
+      </div>
+    </section>
+
+    <section class="tab" aria-label="Conversa">
+      <div class="tab-head">
+        <h2>Conversa</h2>
+        <div>
+          <label class="check"><input type="checkbox" id="show-logs" checked> decisões do maestro</label>
+          <button id="clear" class="ghost">Limpar</button>
+        </div>
+      </div>
+      <div id="timeline" class="timeline"></div>
+    </section>
+
+    <section class="board" aria-label="Metodologia">
+      <h2>Metodologia</h2>
+      <div id="controls"></div>
 
       <details id="spend">
         <summary id="spend-summary">Gastos</summary>
@@ -62,22 +96,6 @@
           <button id="cast-reset" class="ghost">Restaurar padrão</button>
         </div>
       </details>
-    </section>
-
-    <section class="timeline-wrap">
-      <div class="timeline-head">
-        <h2>Conversa</h2>
-        <div>
-          <label class="check"><input type="checkbox" id="show-logs" checked> decisões do maestro</label>
-          <button id="clear" class="ghost">Limpar</button>
-        </div>
-      </div>
-      <div id="timeline" class="timeline"></div>
-    </section>
-
-    <section class="controls">
-      <h2>Metodologia</h2>
-      <div id="controls"></div>
     </section>
   </main>
 

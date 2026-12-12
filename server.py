@@ -53,7 +53,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 LIVEKIT_URL = os.getenv("LIVEKIT_URL", "ws://localhost:7880")
 LIVEKIT_API_KEY = os.getenv("LIVEKIT_API_KEY", "devkey")
 LIVEKIT_API_SECRET = os.getenv("LIVEKIT_API_SECRET", "secret")
-LIVEKIT_ROOM = os.getenv("LIVEKIT_ROOM", "bate-papo")
+LIVEKIT_ROOM = os.getenv("LIVEKIT_ROOM", "resenha")
 BOT_IDENTITY = "sala-mix"
 
 
@@ -282,5 +282,5 @@ app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "7860"))
-    logger.info(f"Bate-papo multiplayer em http://localhost:{port}")
+    logger.info(f"Resenha em http://localhost:{port}")
     uvicorn.run(app, host=os.getenv("HOST", "127.0.0.1"), port=port, log_level="warning")

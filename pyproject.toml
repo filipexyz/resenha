@@ -1,7 +1,7 @@
 [project]
-name = "bate-papo-multiplayer"
+name = "resenha"
 version = "0.1.0"
-description = "Bate-papo por voz com vários players GPT-Live e um diretor de fila (experimento)"
+description = "Mesa de bar por voz em tempo real: vários players GPT-Live e um maestro decidindo quem fala (experimento)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

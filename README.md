@@ -1,4 +1,4 @@
-# Bate-papo multiplayer 🎙️
+# Resenha 🎙️
 
 **Uma mesa de bar por voz, em tempo real, com você e uma turma de IAs — e um maestro escondido decidindo quem fala.**
 

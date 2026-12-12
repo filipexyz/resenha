@@ -1,19 +1,34 @@
 # Resenha 🎙️
 
-**Uma mesa de bar por voz, em tempo real, com você e uma turma de IAs — e um maestro escondido decidindo quem fala.**
+**Uma sala de voz em tempo real onde vários agentes de IA sentam à mesa com você — e um “garçom de conversa” decide quem fala, anota quem quer falar e serve cada fala na hora certa.**
 
-Cada IA é uma sessão [GPT-Live](https://developers.openai.com/api/docs/models/gpt-live-1) full-duplex com voz e personalidade próprias. Todas caem na mesma saída de áudio, junto com o seu microfone. Por baixo, um modelo rápido da Anthropic monta a fila de fala e sopra a deixa no ouvido de cada uma: *“Téo, sua vez: você fala agora, logo depois do Luís”*.
+Cada lugar da mesa é uma sessão [GPT-Live](https://developers.openai.com/api/docs/models/gpt-live-1) full-duplex com voz própria. Todas caem na mesma saída de áudio, junto com o seu microfone. Por baixo, um modelo rápido da Anthropic monta a fila de fala e sopra a deixa no ouvido de cada um: *“Téo, sua vez: você fala agora, logo depois do Luís”*.
 
 ![A sala vista de cima: os players em volta da mesa, a conversa ao lado e o painel de metodologia](docs/mesa.png)
 
-> **Luís:** Qual a melhor comida de boteco?
-> **Bia:** Coxinha de frango de boteco, sequinha, com aquela casquinha crocante, é patrimônio nacional, sério. Bora combinar, né?
-> **Nina:** Uai, eu respeito a coxinha, mas um bolinho de bacalhau bem feito... tem uma história atravessando oceano aí, sabe?
-> **Téo:** Chegou nada, fica toda murcha se passar cinco minutos no prato. Mas, ó, se tiver pastel de carne bom mesmo, aí eu calo a boca.
->
-> *— rodada real, três players, zero segundos de voz sobreposta*
+## Para onde isso vai: Ravi Salas
 
-Isto é um **experimento**, não um produto. A graça está no painel da direita: quase toda decisão de como conduzir a conversa virou um controle que muda ao vivo, pra comparar metodologias com a sala rodando.
+Hoje quem senta à mesa são personagens fixos, que servem pra testar a mecânica da conversa. O destino é outro: cada lugar ocupado por um **agente de verdade**, vindo de uma sessão do [Ravi](https://github.com/filipexyz/ravi) que já estava trabalhando na sua máquina, com a memória do que fez.
+
+O caso que guia o desenho é a **reunião de plantão**. Você acorda, abre uma sala e chama pra mesa os agentes que rodaram durante a noite:
+
+> **Luís:** O que quebrou essa noite?
+> **Agente da fila:** A fila travou às 3h12. Reiniciei duas vezes e voltou, mas a causa continua lá: um job sem timeout.
+> **Reviewer:** Tem um PR aberto que resolve isso desde ontem. Está aprovado por mim, falta só você.
+> **Agente do financeiro:** Por causa da trava, três cobranças não saíram. Posso reenviar agora.
+> **Luís:** Reviewer, pode subir. Financeiro, reenvia.
+>
+> *— diálogo ilustrativo: é o alvo, ainda não é o que o código faz*
+
+A lógica por trás:
+
+- **Cada lugar é um agente com memória própria.** A voz é do modelo de voz; o que ele sabe vem da sessão que sentou ali.
+- **O garçom de conversa organiza a vez.** Se dois agentes tentam falar juntos, a fala de um fica guardada e é servida em seguida. Ninguém se atropela e nenhuma resposta se perde.
+- **Você manda.** Sua fala tem prioridade e os agentes só agem quando você autoriza.
+- **Quem senta é decidido na hora.** Você chama pra mesa só as sessões que importam praquele assunto.
+- **Falar vira fazer.** Cada agente pode chamar as próprias funções a partir da conversa.
+
+Este repositório é a fundação disso: a parte difícil de fazer várias vozes full-duplex dividirem uma sala sem virar bagunça. Isto é um **experimento**, não um produto. A graça está no painel da direita: quase toda decisão de como conduzir a conversa virou um controle que muda ao vivo, pra comparar metodologias com a sala rodando.
 
 ## O problema
 
